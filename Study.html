@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺灣的弧度 · Curve Promo</title>
+<style>
+:root{color-scheme:dark;--paper:#fffaf6;--accent:#77ecdf;--muted:#bbb7c4;--rule:#38343d}
+*{box-sizing:border-box}
+body{background:#100e14;color:var(--paper);margin:0 auto;padding:0 4vw 3rem;max-width:1480px;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,.line,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header{padding:1.25rem 0}
+h1,h2{margin:0;font:600 clamp(1.4rem,2.4vw,2.4rem)/1.3 "Songti TC","Noto Serif TC",serif;letter-spacing:.06em}
+a,button{color:inherit;font:inherit;text-decoration-color:var(--muted);text-underline-offset:4px}
+button{border:none;background:none;cursor:pointer;padding:.4rem .1rem}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--accent)}
+button:disabled{opacity:.32;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(290px,1fr);gap:3vw}
+.screen{position:relative;background:black;aspect-ratio:16/9}
+video,svg{position:absolute;inset:0;width:100%;height:100%}
+svg{pointer-events:none;filter:drop-shadow(0 1px 1px #000)}
+[hidden]{display:none!important}
+.tools,nav,small,.line,footer{font-size:.89rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tools{padding:.65rem 0;gap:.9rem}
+#play{min-width:4.3rem;text-align:left;color:var(--paper);font-weight:600}
+input{accent-color:var(--accent);cursor:pointer;min-width:20px;flex:1}
+aside{border-top:1px solid var(--rule);display:flex;flex-direction:column}
+.line{padding:.5rem 0 .9rem}
+.line button{min-width:2.6rem;font-size:1.35rem;line-height:1}
+.line span:first-child{margin-right:auto}
+h2{font-size:clamp(1.55rem,2.6vw,2.6rem);margin-bottom:.4rem}
+#timing{color:var(--accent)}
+#motion{color:var(--muted);margin:0 0 1.35rem}
+#plate{margin-top:auto;align-self:flex-start;font-size:.9rem;margin-bottom:1.15rem}
+#strip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}
+#strip button{aspect-ratio:16/9;background-image:url(assets/strip.jpg);background-size:400% 1100%;border-radius:1px;opacity:.74}
+#strip button:hover,#strip button[aria-current=true]{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+footer{margin-top:1.2rem}
+dialog{background:#201c26;color:var(--paper);border:1px solid var(--rule);width:min(92vw,640px);padding:1.5rem}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:1.6rem}
+dialog code{display:block;background:#100e14;padding:.7rem 1rem;overflow-wrap:anywhere;font-size:.88rem}
+dialog button{color:var(--accent)}
+nav{flex-wrap:wrap;gap:.95rem}
+@media(max-width:900px){main{grid-template-columns:1fr;gap:.4rem}#strip{grid-template-columns:repeat(6,1fr)}aside{min-height:16rem}.line{padding:.45rem 0}p{margin:.6rem 0}#motion{margin-bottom:.7rem}}
+@media(max-width:560px){body{font-size:15px}header{align-items:flex-start;flex-direction:column;gap:.6rem;padding:.9rem 0}#strip{grid-template-columns:repeat(4,1fr)}.tools{gap:.6rem}#play{min-width:3rem}}
+</style>
+</head>
+<body>
+<header>
+<h1 lang="zh-Hant">臺灣的弧度</h1>
+<nav><button id="help">Make a cut</button><a id="prompts" download="Taiwan-prompts.md">Image prompts</a><a download href="assets/edit.csv">Shot list CSV</a></nav>
+</header>
+<dialog id="instructions">
+<div class="line"><h2>Make a cut</h2><button id="close" aria-label="Close">×</button></div>
+<p>Ask your agent to read SKILL.md and adapt the film. Or import the 44 clean files from assets/plates into your editor. Use assets/edit.csv for the first frame of each shot at 30 fps.</p>
+<p>For Claude Code use <b>/curve-promo</b>. For Codex use <b>$curve-promo</b>. The compact kit includes 640 × 360 study footage. Use the full kit or your own originals for a full-resolution master.</p>
+<p>For the included renderer, install Python 3.9+, Pillow, FFmpeg with libx264 and ffprobe. Run this in the folder containing Study.html for a silent 1080p export.</p>
+<code>python3 scripts/render.py silent.mp4</code>
+<p>To include music, put your own 20-second track in the folder and supply its filename.</p>
+<code>python3 scripts/render.py review.mp4 --audio score.m4a</code>
+<p>Copy assets/edit.csv beside the original to try new photos, clips and captions. The viewer always shows the Taiwan G study.</p>
+<a href="references/build.md">Editing and timing instructions</a>
+</dialog>
+<main>
+<section aria-label="Taiwan G silent preview">
+<div class="screen">
+<video muted playsinline preload="auto" src="assets/preview.mp4" aria-label="Taiwan G silent preview"></video>
+<svg hidden viewBox="0 0 1920 1080" aria-hidden="true">
+<path d="M0 777 Q960 293 1920 777" fill="none" stroke="#77ecdf" stroke-width="4" stroke-dasharray="14 9"/>
+<path d="M610 334H735M1185 334H1310M960 515V555" stroke="white" stroke-width="2"/>
+</svg>
+</div>
+<div class="tools">
+<button id="play">Play</button><input aria-label="Frame" id="seek" type="range" min="0" max="599" value="0">
+<output id="time">0.00 s</output>
+<button aria-pressed="false" id="guide">Curve guide</button>
+</div>
+</section>
+<aside>
+<div class="line"><span id="position"></span><button aria-label="Previous shot" id="prev">←</button><button aria-label="Next shot" id="next">→</button></div>
+<h2 lang="zh-Hant" id="subject"></h2>
+<small id="timing"></small>
+<p id="brief"></p><p id="motion"></p>
+<a id="plate" target="_blank" rel="noopener">Open clean shot</a>
+</aside>
+</main>
+<div id="strip" aria-label="Choose a shot"></div>
+<footer>Silent study at 30 fps. Use ← and → to change shots. The dotted guide marks the foreground arc. The white line marks caption height.</footer>
+<script>
+const shots = [
+  {
+    "frame": 0,
+    "file": "plates/01.mp4",
+    "caption": "珍珠奶茶",
+    "subline": "",
+    "ink": "W",
+    "brief": "Thin glass rim against espresso darkness. Glossy tapioca pearls sit half submerged in copper Assam tea. Wind cream into an S under the pearls.",
+    "action": "Start mid-swirl. Let the cream flow in ribbons, let individual pearls bob and keep the glass rim still."
+  },
+  {
+    "frame": 39,
+    "file": "plates/02.mp4",
+    "caption": "十分瀑布",
+    "subline": "",
+    "ink": "K",
+    "brief": "Wet ochre boulder before a broad curtain of white water at Shifen. Echo the bright milk ribbons with the falls.",
+    "action": "Vary the fall speed across the curtain. Spray lifts off the pool behind the fixed rock."
+  },
+  {
+    "frame": 71,
+    "file": "plates/03.mp4",
+    "caption": "太平洋",
+    "subline": "",
+    "ink": "W",
+    "brief": "Low angle on a deep turquoise Pacific swell. A crest of white foam extends off both sides against pale sky.",
+    "action": "Break the crest and throw fine spray into the air. Keep the distant sky fixed."
+  },
+  {
+    "frame": 102,
+    "file": "plates/04.mp4",
+    "caption": "日月潭",
+    "subline": "",
+    "ink": "K",
+    "brief": "A dark tree-covered headland frames the jade water of Sun Moon Lake. A ferry and distant mountains establish scale in apricot haze.",
+    "action": "Let a few reflections ripple across the water between headlands."
+  },
+  {
+    "frame": 119,
+    "file": "plates/05.mp4",
+    "caption": "太魯閣",
+    "subline": "",
+    "ink": "W",
+    "brief": "A polished, wet marble boulder dominates Taroko Gorge. Striped rock walls above a narrow turquoise channel.",
+    "action": "Flow around the rock. Keep its veins and both banks registered."
+  },
+  {
+    "frame": 134,
+    "file": "plates/06.jpg",
+    "caption": "老梅綠石槽",
+    "subline": "",
+    "ink": "WS",
+    "brief": "A rounded rib of dark volcanic rock carpeted with brilliant green algae at Laomei. Repeating channels lead out to the sea.",
+    "action": "Hold."
+  },
+  {
+    "frame": 148,
+    "file": "plates/07.mp4",
+    "caption": "北投地熱谷",
+    "subline": "",
+    "ink": "K",
+    "brief": "A near rock at Beitou Thermal Valley. Frame jade water and dense white steam behind it. Favor local gray stone for a retake.",
+    "action": "Send vapor up in overlapping strands. Check the foreground color against local photographs."
+  },
+  {
+    "frame": 157,
+    "file": "plates/08.jpg",
+    "caption": "阿里山雲海",
+    "subline": "",
+    "ink": "K",
+    "brief": "A bright rounded bank of cloud below layered blue Alishan peaks. Let the distant ridgeline stay crisp.",
+    "action": "Hold."
+  },
+  {
+    "frame": 167,
+    "file": "plates/09.mp4",
+    "caption": "阿里山茶園",
+    "subline": "",
+    "ink": "K",
+    "brief": "Tea bushes in raking sunlight form a rounded hedge in Alishan. Show rows receding behind the crest.",
+    "action": "Part the mist above the plants and let it gather again."
+  },
+  {
+    "frame": 175,
+    "file": "plates/10.jpg",
+    "caption": "鹿野熱氣球",
+    "subline": "",
+    "ink": "K",
+    "brief": "Vivid stitched fabric on the crown of a balloon. A few distant balloons drift over the Luye valley in soft morning light.",
+    "action": "Hold."
+  },
+  {
+    "frame": 187,
+    "file": "plates/11.jpg",
+    "caption": "池上稻浪",
+    "subline": "",
+    "ink": "K",
+    "brief": "Wind-brushed golden ears of rice rise toward the center. A tiny farmer and the blue mountains behind Chishang give the field scale.",
+    "action": "Hold."
+  },
+  {
+    "frame": 200,
+    "file": "plates/12.jpg",
+    "caption": "新竹米粉",
+    "subline": "",
+    "ink": "W",
+    "brief": "Paper-thin white rice noodles cover a bamboo drying screen in Hsinchu. Leave a worker tending a second screen to one side.",
+    "action": "Hold."
+  },
+  {
+    "frame": 207,
+    "file": "plates/13.jpg",
+    "caption": "迪化街",
+    "subline": "",
+    "ink": "W",
+    "brief": "A round bamboo bin heaped with translucent dried shrimp in a Dihua Street shop. Catch the warm light on individual shells.",
+    "action": "Hold."
+  },
+  {
+    "frame": 213,
+    "file": "plates/14.jpg",
+    "caption": "三峽藍染",
+    "subline": "",
+    "ink": "W",
+    "brief": "Damp indigo cotton draped over a rounded roll. White resist-dyed patterns and a maker’s stained hands at the edges in Sanxia.",
+    "action": "Hold."
+  },
+  {
+    "frame": 223,
+    "file": "plates/15.jpg",
+    "caption": "客家花布",
+    "subline": "",
+    "ink": "W",
+    "brief": "Scarlet Hakka fabric wraps a bolt. Let peonies and small birds fill the foreground, with other cloth behind in soft focus.",
+    "action": "Hold."
+  },
+  {
+    "frame": 232,
+    "file": "plates/16.jpg",
+    "caption": "美濃紙傘",
+    "subline": "",
+    "ink": "W",
+    "brief": "A painted Meinong oil-paper parasol seen across its crown. Let the radial ribs pick up the rhythm of the fabric patterns.",
+    "action": "Hold."
+  },
+  {
+    "frame": 237,
+    "file": "plates/17.jpg",
+    "caption": "鶯歌拉坯",
+    "subline": "",
+    "ink": "W",
+    "brief": "A potter’s fingertips touch the wet ochre lip of a great clay vessel in Yingge. A bead of water catches the workshop light.",
+    "action": "Hold."
+  },
+  {
+    "frame": 246,
+    "file": "plates/18.jpg",
+    "caption": "嘉義交趾陶",
+    "subline": "",
+    "ink": "K",
+    "brief": "Glazed Chiayi Koji pottery. A rounded sculpted surface carries turquoise, honey and jade relief against the workshop.",
+    "action": "Hold."
+  },
+  {
+    "frame": 254,
+    "file": "plates/19.jpg",
+    "caption": "鹿港木雕",
+    "subline": "",
+    "ink": "W",
+    "brief": "A Lukang carver’s hand with a chisel at one edge of a rounded camphorwood panel. Backlight the tiny curls of wood.",
+    "action": "Hold."
+  },
+  {
+    "frame": 262,
+    "file": "plates/20.jpg",
+    "caption": "府城磚拱",
+    "subline": "",
+    "ink": "WS",
+    "brief": "Weathered red brick around the inner curve of an old Tainan arch. Let the dark opening fill the bottom of the frame.",
+    "action": "Hold."
+  },
+  {
+    "frame": 276,
+    "file": "plates/21.jpg",
+    "caption": "臺鐵隧道",
+    "subline": "",
+    "ink": "WS",
+    "brief": "Carry the same brick arch into a railway tunnel. Straight rails converge in the distant opening. Wet ferns grow above.",
+    "action": "Hold."
+  },
+  {
+    "frame": 284,
+    "file": "plates/22.jpg",
+    "caption": "台灣高鐵",
+    "subline": "",
+    "ink": "W",
+    "brief": "Front view of a Taiwan 700T. Use the white crown of the nose and dark windscreen, orange wrap and symmetrical station lights.",
+    "action": "Hold."
+  },
+  {
+    "frame": 294,
+    "file": "plates/23.mp4",
+    "caption": "台積電",
+    "subline": "",
+    "ink": "W",
+    "brief": "Extreme macro of a wafer seen almost perpendicular to its surface. A single thin curved edge against midnight blue. Keep the die grid straight and show no underside.",
+    "action": "Sweep a restrained spectral reflection across the dies. Hold the edge and grid for all 27 frames."
+  },
+  {
+    "frame": 321,
+    "file": "plates/24.jpg",
+    "caption": "臺北101",
+    "subline": "",
+    "ink": "W",
+    "brief": "Dark treetops across the Xinyi skyline from Elephant Mountain at blue hour. One complete Taipei 101 on the left, with room above its spire.",
+    "action": "Hold."
+  },
+  {
+    "frame": 342,
+    "file": "plates/25.jpg",
+    "caption": "臺灣棒球",
+    "subline": "",
+    "ink": "W",
+    "brief": "A white baseball with red stitching fills the foreground under brilliant stadium lights. Use the seam to lead into the drum.",
+    "action": "Hold."
+  },
+  {
+    "frame": 356,
+    "file": "plates/26.jpg",
+    "caption": "廟會鼓陣",
+    "subline": "",
+    "ink": "WS",
+    "brief": "Warm hide stretched across a festival drum. Brass tacks around the rim, two sticks from upper right, torchlight behind.",
+    "action": "Hold."
+  },
+  {
+    "frame": 367,
+    "file": "plates/27.mp4",
+    "caption": "媽祖遶境",
+    "subline": "",
+    "ink": "WS",
+    "brief": "A rounded embroidered canopy in a Mazu procession. Keep the surrounding faith community visible in red and gold light.",
+    "action": "Lift a few sparks through the darker side of the frame. Keep the embroidery fixed."
+  },
+  {
+    "frame": 378,
+    "file": "plates/28.jpg",
+    "caption": "布袋戲",
+    "subline": "",
+    "ink": "W",
+    "brief": "An ornate Taiwanese glove puppet with embroidered costume, rich silk and a strong rounded foreground detail. Separate the face from the caption.",
+    "action": "Hold."
+  },
+  {
+    "frame": 391,
+    "file": "plates/29.jpg",
+    "caption": "歌仔戲",
+    "subline": "",
+    "ink": "W",
+    "brief": "A Taiwanese opera performer looks over a folded red fan. Keep the eyes clear of the caption and catch the metal ornaments in the light.",
+    "action": "Hold."
+  },
+  {
+    "frame": 395,
+    "file": "plates/30.jpg",
+    "caption": "九份燈火",
+    "subline": "",
+    "ink": "W",
+    "brief": "A tight red lantern crown against the hillside glow of Jiufen. Let warm light shine through the paper.",
+    "action": "Hold."
+  },
+  {
+    "frame": 399,
+    "file": "plates/31.jpg",
+    "caption": "平溪天燈",
+    "subline": "",
+    "ink": "W",
+    "brief": "The domed paper seam of a glowing orange sky lantern. Scatter smaller lights into the blue dusk over Pingxi.",
+    "action": "Hold."
+  },
+  {
+    "frame": 406,
+    "file": "plates/32.mp4",
+    "caption": "鹽酥雞",
+    "subline": "",
+    "ink": "W",
+    "brief": "A mound of Taiwanese popcorn chicken with emerald fried basil and craggy starch coating. Match the shaved ice shot’s camera, shoulders and stall lights.",
+    "action": "Let a thin wisp of heat curl upward, leaving the crust and bright bulbs still."
+  },
+  {
+    "frame": 423,
+    "file": "plates/33.jpg",
+    "caption": "紅豆剉冰",
+    "subline": "",
+    "ink": "W",
+    "brief": "Shaved ice piled with glossy red beans under gold stall bulbs against deep blue dusk. Use this frame as the composition reference for the chicken.",
+    "action": "Hold."
+  },
+  {
+    "frame": 432,
+    "file": "plates/34.jpg",
+    "caption": "玉井芒果",
+    "subline": "",
+    "ink": "WS",
+    "brief": "A ripe golden mango from Yujing. Reveal the fine texture of the skin in low, warm light.",
+    "action": "Hold."
+  },
+  {
+    "frame": 440,
+    "file": "plates/35.jpg",
+    "caption": "火龍果",
+    "subline": "",
+    "ink": "K",
+    "brief": "A cut dragon fruit with a vivid magenta edge, tiny black seeds and pearls of water against turquoise.",
+    "action": "Hold."
+  },
+  {
+    "frame": 446,
+    "file": "plates/36.jpg",
+    "caption": "關廟鳳梨",
+    "subline": "",
+    "ink": "W",
+    "brief": "The crown of a pineapple’s repeating amber scales. A green Guanmiao field and pale sky stay soft above it.",
+    "action": "Hold."
+  },
+  {
+    "frame": 453,
+    "file": "plates/37.jpg",
+    "caption": "新埔柿餅",
+    "subline": "",
+    "ink": "WS",
+    "brief": "A translucent orange persimmon on a rack at Xinpu. Repeat the shape in lines of drying fruit behind.",
+    "action": "Hold."
+  },
+  {
+    "frame": 459,
+    "file": "plates/38.jpg",
+    "caption": "東港黑鮪魚",
+    "subline": "",
+    "ink": "W",
+    "brief": "Deep ruby bluefin tuna from Donggang. Let the fine grain and marbling follow the domed cross section.",
+    "action": "Hold."
+  },
+  {
+    "frame": 464,
+    "file": "plates/39.jpg",
+    "caption": "火雞肉飯",
+    "subline": "",
+    "ink": "W",
+    "brief": "Chiayi turkey rice. Pale strands of turkey glisten on a rounded heap of rice with a little golden sauce.",
+    "action": "Hold."
+  },
+  {
+    "frame": 467,
+    "file": "plates/40.jpg",
+    "caption": "小籠包",
+    "subline": "",
+    "ink": "W",
+    "brief": "Tight folds on the top of a soup dumpling in a bamboo steamer. Pick out the moist pleats in soft light.",
+    "action": "Hold."
+  },
+  {
+    "frame": 472,
+    "file": "plates/41.jpg",
+    "caption": "牛肉麵",
+    "subline": "",
+    "ink": "W",
+    "brief": "A bowl of Taiwanese beef noodles. Keep the far rim prominent and show deep amber broth and scallions.",
+    "action": "Hold."
+  },
+  {
+    "frame": 476,
+    "file": "plates/42.jpg",
+    "caption": "東方美人茶",
+    "subline": "",
+    "ink": "W",
+    "brief": "Silver-tipped leaves of Oriental Beauty tea heaped on a bamboo tray. Show a tea maker sorting behind it.",
+    "action": "Hold."
+  },
+  {
+    "frame": 480,
+    "file": "plates/43.mp4",
+    "caption": "奉茶",
+    "subline": "",
+    "ink": "WS",
+    "brief": "A red clay teapot lid under a warm lamp. Let the knob echo the preceding mound of tea and keep the caption legible against the highlight.",
+    "action": "Steam rises to one side in the quiet after the rapid cuts."
+  },
+  {
+    "frame": 512,
+    "file": "plates/44.mp4",
+    "caption": "臺灣的弧度",
+    "subline": "來，呷茶。",
+    "ink": "W",
+    "brief": "A fine porcelain rim around amber tea in dark air. Recall the opening drink at the same scale, with space for an invitation above it.",
+    "action": "Let tiny bubbles gather and merge as the steam thins. Keep the cup absolutely steady."
+  }
+];
+const $ = id => document.getElementById(id);
+$('help').onclick = () => $('instructions').showModal();
+$('close').onclick = () => $('instructions').close();
+const batch = [
+  '# Taiwan G · Image prompts',
+  'Use the requested image generator to create each photograph below. Save each full-resolution 16:9 landscape PNG to a new folder under its numbered name. Skip verified completed files. If interrupted, report the last completed number. Keep this run to stills. The motion notes describe what the editor will animate later.',
+  'Use a real foreground edge shaped like ∩. Fill the lower half and run off both sides. The crest sits at x=50%, y=49.5% and both shoulders at about y=72%. Leave clean negative space at x=50%, y=31% for captions. Use directional light, vivid material detail, natural skin, and straight architecture. Omit captions, logos, graphic arcs, watermarks, and collages. Use verified location photographs for named landmarks.',
+  'Produce 33 before 32 so the ice can guide the chicken. Use 01 as the reference for a second plate, 01-clean.png. Remove the pearls from that copy while matching the glass, lighting, and cream.'
+];
+const order = shots.map((shot, i) => i);
+[order[31], order[32]] = [order[32], order[31]];
+for (const i of order) {
+  const shot = shots[i];
+  batch.push('## ' + String(i + 1).padStart(2, '0') + '.png · ' + shot.caption, shot.brief);
+  if (shot.action !== 'Hold.') batch.push('Motion note for the editor — ' + shot.action);
+}
+$('prompts').href = URL.createObjectURL(new Blob([batch.join('\n\n')], {type:'text/markdown;charset=utf-8'}));
+const film = document.querySelector('video');
+const guide = document.querySelector('svg');
+let active = -1;
+function display(frame) {
+  $('seek').value = frame;
+  $('time').textContent = (frame / 30).toFixed(2) + ' s';
+  let i = 0;
+  while (i + 1 < shots.length && shots[i + 1].frame <= frame) i++;
+  if (active === i) return;
+  if (active >= 0) $('strip').children[active].removeAttribute('aria-current');
+  active = i;
+  $('strip').children[i].setAttribute('aria-current', 'true');
+  const shot = shots[i];
+  const end = i + 1 < shots.length ? shots[i+1].frame : 600;
+  $('subject').textContent = shot.caption;
+  $('position').textContent = 'Shot ' + (i + 1) + ' of ' + shots.length;
+  $('timing').textContent = 'Frames ' + shot.frame + '–' + (end - 1) + '  /  ' + ((end - shot.frame) / 30).toFixed(2) + ' s';
+  $('brief').textContent = shot.brief;
+  $('motion').textContent = shot.action === 'Hold.' ? 'Hold the image still for this cut.' : shot.action;
+  $('plate').href = 'assets/' + shot.file;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === shots.length - 1;
+}
+function jump(frame) {
+  film.pause();
+  film.currentTime = (frame + .1) / 30;
+  display(frame);
+}
+function step(offset) {
+  if (shots[active + offset]) jump(shots[active + offset].frame);
+}
+function toggle() {
+  if (film.paused) {
+    if (film.ended) film.currentTime = 0;
+    film.play();
+  } else film.pause();
+}
+function update() {
+  display(Math.min(599, Math.floor(film.currentTime * 30)));
+  if (!film.paused) requestAnimationFrame(update);
+}
+shots.forEach((shot, i) => {
+  const button = document.createElement('button');
+  button.title = (i+1) + ' · ' + shot.caption;
+  button.setAttribute('aria-label', button.title);
+  button.style.backgroundPosition = ((i%4)*100/3) + '% ' + (Math.floor(i/4)*10) + '%';
+  button.onclick = () => jump(shot.frame);
+  $('strip').append(button);
+});
+$('play').onclick = toggle;
+film.onclick = toggle;
+film.onplay = () => { $('play').textContent = 'Pause'; update(); };
+film.onpause = () => { $('play').textContent = 'Play'; };
+$('prev').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('seek').oninput = event => jump(Number(event.target.value));
+$('guide').onclick = () => {
+  guide.toggleAttribute('hidden');
+  $('guide').setAttribute('aria-pressed', !guide.hasAttribute('hidden'));
+};
+document.addEventListener('keydown', event => {
+  if (event.target.tagName === 'INPUT' || $('instructions').open) return;
+  if (event.key === 'ArrowRight') step(1);
+  if (event.key === 'ArrowLeft') step(-1);
+  if (event.key === ' ' && event.target === document.body) {
+    event.preventDefault();
+    toggle();
+  }
+});
+display(0);
+</script>
+</body>
+</html>

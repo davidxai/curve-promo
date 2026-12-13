@@ -1,0 +1,4 @@
+interface:
+  display_name: "Curve Promo"
+  short_description: "Plan, edit, and verify music-driven curvature match cuts"
+  default_prompt: "Use $curve-promo to plan a 20-second promo for my city with a locked foreground arc, local subjects, and cuts timed to my soundtrack."
